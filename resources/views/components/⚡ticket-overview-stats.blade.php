@@ -75,7 +75,6 @@ public function refreshStats(): void // forceer een refresh van de computed stat
             </div>
         </div>
         <div class="rounded-xl bg-purple-50 p-4 ring-1 ring-purple-100"> {{--kaart voor attachments --}}
-            159
             <div class="text-xs font-semibold uppercase tracking-wide textpurple-700"> {{-- label --}}
                 Bestanden {{-- labeltekst --}}
             </div>
