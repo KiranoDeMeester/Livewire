@@ -12,23 +12,23 @@ use Livewire\Component;
 new
 #[Layout('layouts.app')]
 class extends Component {
-    public string $subject = ''; // onderwerp van het ticket
-    public string $description = ''; // beschrijving van het probleempublic string $priority = 'medium'; // standaard prioriteit
-    public string $status = 'open'; // standaard status
+    public string $subject = '';
+    public string $description = '';
+    public string $priority = 'medium';
+    public string $status = 'open';
+
     protected array $rules = [
-        'subject' => 'required|min:3|max:255', // onderwerp moet geldig zijn
-        'description' => 'required|min:10', // beschrijving moet voldoende lang zijn
-        'priority' => 'required|in:low,medium,high', // alleen geldige prioriteiten
-        'status' => 'required|in:open,in_progress,closed', // alleen geldige statussen
+        'subject' => 'required|min:3|max:255',
+        'description' => 'required|min:10',
+        'priority' => 'required|in:low,medium,high',
+        'status' => 'required|in:open,in_progress,closed',
     ];
     protected array $messages = [
         'subject.required' => 'Het onderwerp is verplicht.', // foutmelding voor leeg onderwerp
         'subject.min' => 'Het onderwerp moet minstens 3 tekens bevatten.', //  foutmelding voor te kort onderwerp
-        'subject.max' => 'Het onderwerp mag maximaal 255 tekens bevatten.',
-// foutmelding voor te lang onderwerp
+        'subject.max' => 'Het onderwerp mag maximaal 255 tekens bevatten.', // foutmelding voor te lang onderwerp
         'description.required' => 'De beschrijving is verplicht.', //  foutmelding voor lege beschrijving
-        'description.min' => 'De beschrijving moet minstens 10 tekens
-bevatten.', // foutmelding voor te korte beschrijving
+        'description.min' => 'De beschrijving moet minstens 10 tekens bevatten.', // foutmelding voor te korte beschrijving
         'priority.required' => 'Kies een prioriteit.', // foutmelding voor  ontbrekende prioriteit
         'priority.in' => 'De gekozen prioriteit is ongeldig.', // foutmelding  voor ongeldige prioriteit
         'status.required' => 'Kies een status.', // foutmelding voor  ontbrekende status
@@ -44,8 +44,7 @@ bevatten.', // foutmelding voor te korte beschrijving
             'workflow_step' => 'new', // //NIEUW: nieuwe tickets starten in workflow new
         ]);
         $ticket->logActivity('Ticket aangemaakt.'); // log het aanmaken van het ticket
-        session()->flash('success', 'Het ticket werd succesvol aangemaakt.');
-// toon succesmelding
+        session()->flash('success', 'Het ticket werd succesvol aangemaakt.');// toon succesmelding
         $this->reset('subject', 'description'); // reset de tekstvelden
         $this->priority = 'medium'; // herstel standaard prioriteit
         $this->status = 'open'; // herstel standaard status}

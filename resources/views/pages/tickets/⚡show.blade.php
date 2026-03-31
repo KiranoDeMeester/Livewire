@@ -2,6 +2,9 @@
 
 use App\Models\Ticket;
 use App\Models\User;
+use App\TicketStatus;
+use App\TicketPriority;
+use App\TicketWorkflowStep;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -20,13 +23,18 @@ class extends Component
 
     public function mount(Ticket $ticket): void
     {
+        // 🔒 (optioneel maar aanbevolen)
+        // $this->authorize('view', $ticket);
+
         $this->ticket = $ticket;
 
         $this->subject = $ticket->subject;
         $this->description = $ticket->description;
-        $this->status = $ticket->status;
-        $this->priority = $ticket->priority;
-        $this->workflow_step = $ticket->workflow_step;
+
+        // ✅ FIX: enum → value
+        $this->status = $ticket->status->value;
+        $this->priority = $ticket->priority->value;
+        $this->workflow_step = $ticket->workflow_step->value;
 
         $this->assigned_user_id = $ticket->assigned_user_id
             ? (string) $ticket->assigned_user_id
@@ -43,34 +51,21 @@ class extends Component
 
     public function save(): void
     {
-        $validated = $this->validate(
-            [
-                'subject' => 'required|min:3|max:255',
-                'description' => 'required|min:10',
-                'status' => 'required|in:open,in_progress,closed',
-                'priority' => 'required|in:low,medium,high',
-                'workflow_step' => 'required|in:new,triage,investigating,waiting_customer,resolved',
-                'assigned_user_id' => 'nullable|exists:users,id',
-            ],
-            [
-                'subject.required' => 'Het onderwerp is verplicht.',
-                'subject.min' => 'Het onderwerp moet minstens 3 tekens bevatten.',
-                'subject.max' => 'Het onderwerp mag maximaal 255 tekens bevatten.',
-                'description.required' => 'De beschrijving is verplicht.',
-                'description.min' => 'De beschrijving moet minstens 10 tekens bevatten.',
-                'status.required' => 'Kies een status.',
-                'status.in' => 'De gekozen status is ongeldig.',
-                'priority.required' => 'Kies een prioriteit.',
-                'priority.in' => 'De gekozen prioriteit is ongeldig.',
-                'workflow_step.required' => 'Kies een workflowstap.',
-                'workflow_step.in' => 'De gekozen workflowstap is ongeldig.',
-                'assigned_user_id.exists' => 'De gekozen behandelaar bestaat niet.',
-            ]
-        );
+        $validated = $this->validate([
+            'subject' => 'required|min:3|max:255',
+            'description' => 'required|min:10',
+            'status' => 'required|in:' . implode(',', TicketStatus::values()),
+            'priority' => 'required|in:' . implode(',', TicketPriority::values()),
+            'workflow_step' => 'required|in:' . implode(',', TicketWorkflowStep::values()),
+            'assigned_user_id' => 'nullable|exists:users,id',
+        ]);
 
-        $oldStatus = $this->ticket->status;
-        $oldPriority = $this->ticket->priority;
-        $oldWorkflow = $this->ticket->workflow_step;
+        // 🔒 (optioneel maar aanbevolen)
+        // $this->authorize('update', $this->ticket);
+
+        $oldStatus = $this->ticket->status->value;
+        $oldPriority = $this->ticket->priority->value;
+        $oldWorkflow = $this->ticket->workflow_step->value;
         $oldAssigneeName = $this->ticket->assigneeName();
 
         $this->ticket->update([
@@ -86,21 +81,22 @@ class extends Component
 
         $this->ticket->refresh();
 
-        if ($oldStatus !== $this->ticket->status) {
+        // ✅ Activity logging correct met values
+        if ($oldStatus !== $this->ticket->status->value) {
             $this->ticket->logActivity(
-                "Status gewijzigd van {$oldStatus} naar {$this->ticket->status}."
+                "Status gewijzigd van {$oldStatus} naar {$this->ticket->status->value}."
             );
         }
 
-        if ($oldPriority !== $this->ticket->priority) {
+        if ($oldPriority !== $this->ticket->priority->value) {
             $this->ticket->logActivity(
-                "Prioriteit gewijzigd van {$oldPriority} naar {$this->ticket->priority}."
+                "Prioriteit gewijzigd van {$oldPriority} naar {$this->ticket->priority->value}."
             );
         }
 
-        if ($oldWorkflow !== $this->ticket->workflow_step) {
+        if ($oldWorkflow !== $this->ticket->workflow_step->value) {
             $this->ticket->logActivity(
-                "Workflow gewijzigd van {$oldWorkflow} naar {$this->ticket->workflow_step}."
+                "Workflow gewijzigd van {$oldWorkflow} naar {$this->ticket->workflow_step->value}."
             );
         }
 
@@ -117,6 +113,9 @@ class extends Component
 
     public function delete(): mixed
     {
+        // 🔒 (optioneel maar aanbevolen)
+        // $this->authorize('delete', $this->ticket);
+
         $this->ticket->delete();
 
         session()->flash('success', 'Het ticket werd succesvol verwijderd.');
@@ -124,9 +123,7 @@ class extends Component
         return $this->redirect(route('tickets.index'));
     }
 };
-
 ?>
-
 <div class="min-h-screen bg-gray-100 py-10">
     <div class="mx-auto max-w-4xl px-4">
 
